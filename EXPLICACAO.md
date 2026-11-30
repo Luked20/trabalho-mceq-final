@@ -86,6 +86,11 @@ São **testes de hipótese e medidas de efeito**. Não ajustamos modelos prediti
 | **Rank-biserial** | Efeito do Wilcoxon, de −1 a +1 | −1 significa que todas as diferenças são negativas |
 | **Bootstrap percentil** | Reamostra os dados 10.000 vezes (semente 2026) para obter o IC 95% da média de D | Não supõe normalidade |
 | **Friedman** | Compara 3 ou mais condições pareadas | Testa se D muda com N = 1, 10 e 20 |
+| **Wilcoxon par a par (post hoc)** | Depois do Friedman, compara cada par de N | Diz *quais* N diferem (exploratório) |
+| **Kruskal-Wallis** | Compara 3 ou mais grupos **independentes** sem supor normalidade | Testa se D muda entre as categorias A = micro, B = fullstack, C = platform (exploratório) |
+| **Mann-Whitney par a par (post hoc)** | Depois do Kruskal-Wallis, compara cada par de categorias | Diz *quais* categorias diferem |
+| **Correção de Holm** | Ordena os p-valores de uma família de testes e multiplica o menor por m, o 2º por m−1 etc. | Com 3 comparações a chance de um falso positivo sobe; Holm controla isso e é menos conservador que Bonferroni |
+| **ε² (épsilon²)** | Efeito do Kruskal-Wallis: H/(n−1), de 0 a 1 | Quanto da variação dos postos as categorias explicam |
 
 ### Como a decisão foi tomada
 Shapiro-Wilk deu p ≈ 3 × 10⁻¹⁹, então D **não é normal**. Pela regra do protocolo, **vale o Wilcoxon**. O t também é relatado, mas não decide.
@@ -127,11 +132,44 @@ Entram os 110 frameworks válidos nos três valores de N.
 | 10 | −6,47 |
 | 20 | −11,15 |
 
-Friedman: χ² = 129,84; p = 6,4 × 10⁻²⁹. **D difere conforme N**, e a mediana fica mais negativa com mais objetos. O teste não diz quais pares de N diferem, pois não fizemos pós-teste.
+Friedman: χ² = 129,84; p = 6,4 × 10⁻²⁹. **D difere conforme N**, e a mediana fica mais negativa com mais objetos. Quais pares diferem está no post hoc (7.5).
 
 A mediana em N = 20 muda um pouco (−11,15 em vez de −11,07) porque aqui são 110 frameworks, e não 111.
 
-### 7.5 Réplica no Round 22 (exploratória)
+### 7.5 Post hoc de N (exploratório, Wilcoxon pareado + Holm)
+O post hoc não estava no protocolo, por isso é exploratório.
+
+| Par | D mais negativa no N maior, em mediana | p corrigido (Holm) |
+|---|---|---|
+| N = 1 × 10 | 4,95 ms | 7,6 × 10⁻¹² |
+| N = 1 × 20 | 9,37 ms | 1,8 × 10⁻¹¹ |
+| N = 10 × 20 | 5,42 ms | 3,6 × 10⁻¹² |
+
+Os três pares diferem: a diferença a favor do cache cresce **a cada** aumento de N.
+
+### 7.6 Categorias A × B × C (exploratório, Kruskal-Wallis + Mann-Whitney + Holm)
+O TFB classifica cada framework como **micro** (A), **fullstack** (B) ou **platform** (C). Comparamos D (N = 20) entre elas. Um framework sem categoria ficou de fora (110 de 111).
+
+| | A: micro | B: fullstack | C: platform |
+|---|---|---|---|
+| n | 53 | 32 | 25 |
+| Mediana sem cache (ms) | 18,85 | 16,15 | 10,57 |
+| Mediana de D (ms) | −15,70 | −9,11 | −8,66 |
+| D < 0 | 96,2% | 81,3% | 88,0% |
+
+Kruskal-Wallis: H = 13,86; p = 9,8 × 10⁻⁴; ε² = 0,13 → **as categorias diferem**.
+
+| Par (post hoc) | rank-biserial | p corrigido (Holm) | Difere? |
+|---|---|---|---|
+| A × B | −0,35 | 0,013 | sim |
+| A × C | −0,47 | 0,0024 | sim |
+| B × C | −0,07 | 0,64 | não |
+
+Leitura: o cache está associado a um ganho **maior em microframeworks**; fullstack e platform não se distinguem. Por que usar Kruskal-Wallis e não Friedman aqui? Porque cada framework está em **uma só** categoria: os grupos são independentes, não pareados. Cuidado: os grupos são desbalanceados, a categoria é declarada por quem contribuiu o framework e linguagem/servidor podem confundir a comparação.
+
+**Quantos testes ao todo:** 14, sendo 4 confirmatórios (Shapiro, Wilcoxon, t, Friedman) e 10 exploratórios (3 post hoc de N, Kruskal-Wallis, 3 Mann-Whitney, e Shapiro/Wilcoxon/t no Round 22).
+
+### 7.7 Réplica no Round 22 (exploratória)
 São 98 pares, após excluir 14 de 112.
 
 | Medida | Valor |

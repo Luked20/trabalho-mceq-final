@@ -16,6 +16,6 @@ pip install -r requirements.txt
 python baixar_dados.py   # dados/brutos/ (imprime o SHA-256 para conferência)
 python limpar.py         # dados/limpos/pares_roundXX.csv e excluidos_roundXX.csv
 python analise.py --teste  # autoteste do código com dados sintéticos
-python analise.py        # resultados/resultados.json e resultados/figura1.png
+python analise.py        # resultados/resultados.json (inclui as análises exploratórias) e resultados/figura1.png
 ```
 Os dados brutos nunca são editados à mão; `dados/limpos/` é sempre gerado pelo script.

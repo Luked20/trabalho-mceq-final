@@ -63,6 +63,94 @@
     }
   },
   "EXPLORATORIO": {
+    "posthoc_N_wilcoxon_holm": {
+      "n_frameworks": 110,
+      "comparacoes": [
+        {
+          "par": "N=1 x N=10",
+          "mediana_dif_ms": 4.945,
+          "p": 3.803664769181165e-12,
+          "p_holm": 7.60732953836233e-12,
+          "rejeita_H0": true
+        },
+        {
+          "par": "N=1 x N=20",
+          "mediana_dif_ms": 9.365,
+          "p": 1.8095535210196008e-11,
+          "p_holm": 1.8095535210196008e-11,
+          "rejeita_H0": true
+        },
+        {
+          "par": "N=10 x N=20",
+          "mediana_dif_ms": 5.415000000000001,
+          "p": 1.2002755980129208e-12,
+          "p_holm": 3.6008267940387625e-12,
+          "rejeita_H0": true
+        }
+      ]
+    },
+    "categorias_ABC_N20": {
+      "n_por_categoria": {
+        "micro": 53,
+        "fullstack": 32,
+        "platform": 25
+      },
+      "fora_das_categorias": 1,
+      "descritiva_D_ms": {
+        "micro": {
+          "mediana": -15.69597,
+          "media": -105.75619433962264,
+          "pct_D_negativo": 96.22641509433963
+        },
+        "fullstack": {
+          "mediana": -9.113835000000002,
+          "media": -23.859061875000005,
+          "pct_D_negativo": 81.25
+        },
+        "platform": {
+          "mediana": -8.66,
+          "media": -2.4969096,
+          "pct_D_negativo": 88.0
+        }
+      },
+      "mediana_sem_cache_ms": {
+        "micro": 18.85,
+        "fullstack": 16.15,
+        "platform": 10.57
+      },
+      "kruskal": {
+        "H": 13.856871633211256,
+        "p": 0.0009795318381600137,
+        "epsilon2": 0.1271272626900115,
+        "rejeita_H0": true
+      },
+      "posthoc_mann_whitney_holm": [
+        {
+          "par": "micro x fullstack",
+          "U": 548.0,
+          "rank_biserial": -0.35377358490566035,
+          "p": 0.006595676067722403,
+          "p_holm": 0.013191352135444806,
+          "rejeita_H0": true
+        },
+        {
+          "par": "micro x platform",
+          "U": 349.0,
+          "rank_biserial": -0.4732075471698113,
+          "p": 0.0008043273574183343,
+          "p_holm": 0.002412982072255003,
+          "rejeita_H0": true
+        },
+        {
+          "par": "fullstack x platform",
+          "U": 370.0,
+          "rank_biserial": -0.07499999999999996,
+          "p": 0.6352077083649579,
+          "p_holm": 0.6352077083649579,
+          "rejeita_H0": false
+        }
+      ]
+    },
     "round22_replica": {
       "N": 20,
       "n_pares": 98,
