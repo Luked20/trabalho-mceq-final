@@ -10,6 +10,7 @@ import pathlib
 import sys
 
 import matplotlib
+import matplotlib.scale
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -51,6 +52,7 @@ def hipotese_principal(df, n=N_CONFIRMATORIO):
         "descritiva_cache_ms": descritiva(a), "descritiva_sem_cache_ms": descritiva(b),
         "descritiva_D_ms": descritiva(d),
         "shapiro_D_p": shapiro_p,
+        "outliers_tukey_D": int(outliers_tukey(d)[0].sum()),
         "t_pareado": {"t": float(t.statistic), "p_unilateral": float(t.pvalue),
                       "d_z": float(d.mean() / d.std(ddof=1))},
         "wilcoxon": {"W": float(w.statistic), "p_unilateral": float(w.pvalue),
@@ -121,24 +123,57 @@ def categorias(df, n=N_CONFIRMATORIO):
     }
 
 
+AZUL, LARANJA, TEXTO2 = "#257de0", "#f47230", "#666666"
+
+
+def outliers_tukey(d):
+    """Regra de Tukey: fora de [Q1 - 1,5·IQR; Q3 + 1,5·IQR]. Devolve máscara e as cercas."""
+    q1, q3 = np.percentile(d, [25, 75])
+    lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    return (d < lo) | (d > hi), (float(lo), float(hi))
+
+
 def figura(df, res, caminho):
     sub = df[df["N"] == N_CONFIRMATORIO]
-    d = np.sort((sub["lat_cache_ms"] - sub["lat_sem_cache_ms"]).to_numpy())
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(4.5, 6.4))  # cabe numa coluna do artigo
-    ax1.boxplot([sub["lat_sem_cache_ms"], sub["lat_cache_ms"]], showfliers=True)
-    ax1.set_xticks([1, 2], ["Sem cache\n(Multiple queries)", "Com cache\n(Cached queries)"])
-    ax1.set_yscale("log")
-    ax1.set_ylabel("Latência média (ms, escala log)")
-    ax1.set_title(f"(a) Latência por condição, N={N_CONFIRMATORIO}, n={len(sub)}", fontsize=10)
-    ax2.plot(d, np.arange(len(d)), "o", ms=3, color="tab:blue")
-    lo, hi = res["ic95_media_D_ms_bootstrap"]
+    d = (sub["lat_cache_ms"] - sub["lat_sem_cache_ms"]).to_numpy()
+    nomes = sub["framework"].to_numpy()
+    out, (lo, hi) = outliers_tukey(d)
+    # escala symlog: linear em |D| < 10 ms e logarítmica fora, para caber de -1113 a +191 ms
+    escala = dict(value="symlog", linthresh=10)
+    tr = matplotlib.scale.SymmetricalLogScale(None, linthresh=10).get_transform()
+    bordas = tr.inverted().transform(np.linspace(*tr.transform([-1200, 250]), 36))  # largura igual no eixo
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(4.5, 6.4), sharex=True,
+                                   gridspec_kw={"height_ratios": [1.15, 1]})
+    ax1.hist(d, bins=bordas, color=AZUL, edgecolor="white", linewidth=0.8)
+    ax1.axvline(0, color="black", lw=0.8)
+    ax1.axvline(np.median(d), color=LARANJA, lw=2, label=f"mediana = {np.median(d):.1f} ms".replace("-", "−"))
+    ax1.axvline(d.mean(), color=LARANJA, lw=2, ls="--", label=f"média = {d.mean():.1f} ms".replace("-", "−"))
+    ic = res["ic95_media_D_ms_bootstrap"]
+    ax1.axvspan(*ic, color=LARANJA, alpha=0.15, lw=0, label=f"IC95% da média [{ic[0]:.1f}; {ic[1]:.1f}]".replace("-", "−"))
+    ax1.set_ylabel("Nº de frameworks")
+    ax1.set_title(f"(a) Histograma de D, N={N_CONFIRMATORIO}, n={len(d)}", fontsize=10)
+    ax1.legend(fontsize=7.5, loc="upper right", frameon=False)
+    # (b) detecção de outliers: boxplot + pontos, outliers de Tukey destacados
+    ax2.boxplot(d, vert=False, widths=0.5, showfliers=False, medianprops={"color": LARANJA, "lw": 2})
+    jit = np.random.default_rng(SEMENTE).uniform(-0.18, 0.18, len(d)) + 1
+    ax2.plot(d[~out], jit[~out], "o", ms=3, color=AZUL, alpha=0.6, label="dentro das cercas")
+    ax2.plot(d[out], jit[out], "o", ms=5, mfc="none", mec=LARANJA, mew=1.5,
+             label=f"outliers de Tukey ({out.sum()})")
+    for x in (lo, hi):
+        ax2.axvline(x, color=TEXTO2, lw=0.8, ls=":")
     ax2.axvline(0, color="black", lw=0.8)
-    ax2.axvline(d.mean(), color="tab:red", label=f"média D = {d.mean():.1f} ms")
-    ax2.axvspan(lo, hi, color="tab:red", alpha=0.2, label=f"IC95% [{lo:.1f}; {hi:.1f}]")
-    ax2.set_xlabel("D = com cache − sem cache (ms)")
-    ax2.set_ylabel("Frameworks (ordenados por D)")
-    ax2.set_title("(b) Diferença pareada por framework", fontsize=10)
-    ax2.legend(fontsize=8, loc="upper left")
+    for k, i in enumerate(np.argsort(d)[:3]):  # nomeia os três casos mais extremos
+        ax2.annotate(nomes[i], (d[i], jit[i]), xytext=(4, 1.48 - 0.1 * k), textcoords=("offset points", "data"),
+                     fontsize=6.5, color=TEXTO2, va="center",
+                     arrowprops={"arrowstyle": "-", "color": TEXTO2, "lw": 0.6})
+    ax2.set_yticks([])
+    ax2.set_ylim(0.55, 1.6)
+    ax2.set_xscale(**escala)
+    ax2.set_xlabel("D = com cache − sem cache (ms, escala symlog)")
+    ax2.set_title(f"(b) Outliers pela regra 1,5·IQR (cercas: {lo:.1f} e {hi:.1f} ms)".replace("-", "−"), fontsize=10)
+    ax2.legend(fontsize=7.5, loc="lower right", frameon=False)
+    for ax in (ax1, ax2):
+        ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(caminho, dpi=200)
     plt.close(fig)
@@ -160,6 +195,8 @@ def autoteste():
     assert r["n_pares"] == 100 and r["rejeita_H0"] and r["descritiva_D_ms"]["media"] < 0
     lo, hi = r["ic95_media_D_ms_bootstrap"]
     assert lo < r["descritiva_D_ms"]["media"] < hi < 0
+    m, (lo, hi) = outliers_tukey(np.array([1.0, 2, 3, 4, 100]))
+    assert m.tolist() == [False, False, False, False, True] and (lo, hi) == (-1.0, 7.0)
     assert -1 <= r["wilcoxon"]["rank_biserial"] <= -0.9  # quase todos D < 0
     # sem efeito: não deve rejeitar
     nulo = df.assign(lat_cache_ms=df["lat_sem_cache_ms"] * rng.lognormal(0, 0.05, len(df)))

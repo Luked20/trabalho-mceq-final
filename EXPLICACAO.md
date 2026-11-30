@@ -120,6 +120,11 @@ IC 95% da média de D: **[−105,05; −30,84] ms**.
 ### 7.2 Média ou mediana?
 A média de D (−65 ms) é puxada por sete frameworks com D entre −563 e −1113 ms. A mediana (**−11 ms**) descreve melhor o framework típico. Por isso relatamos as duas.
 
+### 7.2b Histograma e outliers (Figura 1)
+A Figura 1 tem dois painéis: **(a)** o histograma de D, em escala *symlog* (linear entre −10 e 10 ms e logarítmica fora disso, para caber de −1113 a +191 ms), com mediana, média e IC 95%; **(b)** a detecção de outliers pela **regra de Tukey**: é outlier quem fica fora de [Q1 − 1,5·IQR; Q3 + 1,5·IQR] = [−62,7; 25,9] ms.
+
+São **19 outliers**: 12 na cauda negativa (o cache ajudou muito, por exemplo elixir-plug-ecto, tio-server e trillium) e 7 na positiva (o cache piorou: cfml-adobe, coldbox-adobe, racket e quatro officefloor). Os outliers **não foram excluídos**, porque o protocolo não previa isso, e o Wilcoxon, por usar postos, já é pouco sensível a eles.
+
 ### 7.3 Quando o cache não foi melhor
 Em **11 frameworks** a latência foi maior com cache, incluindo quatro variantes do officefloor. O pior caso foi o cfml-adobe (+191,53 ms). A base não permite dizer o motivo.
 
