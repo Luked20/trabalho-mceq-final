@@ -88,7 +88,7 @@ Embaixo, menor: Wilcoxon p = 4 × 10⁻¹³ · rank-biserial = −0,78.
 
 > "Três ameaças limitam o que dá para concluir.
 >
-> **Primeira, e mais séria: o efeito do lote.** No teste com cache, a especificação deixa buscar os 20 objetos de uma vez só. Sem cache, são 20 consultas separadas. Então parte da diferença pode vir de buscar em lote, e não do cache em si. Isso afeta principalmente o resultado sobre N: ele cresceria com N mesmo sem efeito de cache. **Não conseguimos separar as duas coisas com esta base.**
+> **Primeira: o efeito do lote.** A especificação do benchmark proíbe, no teste sem cache, buscar os 20 objetos numa consulta só: são 20 consultas separadas ao banco. Já no teste com cache, quando o cache é um processo separado, como o Redis, é permitido pegar os 20 numa única operação. Então, nesses casos, parte da diferença pode vir de buscar em lote, e não só de ler da memória, e isso pesa justamente no resultado sobre N. Quando o cache está dentro do próprio processo, essa diferença praticamente some. **Como a base não informa qual framework usou qual tipo de cache, não conseguimos separar as duas coisas.**
 >
 > **Segunda: o estudo é observacional.** Os frameworks com cache foram implementados por pessoas diferentes, de jeitos diferentes, alguns em processo e outros com Redis. Em 11 frameworks o cache foi até pior, e a base não diz por quê.
 >
@@ -116,6 +116,8 @@ O Kruskal-Wallis A×B×C, o post hoc com Holm e a réplica no Round 22 são expl
 - **Isso é latência ou throughput?** Com conexões fixas no wrk, a latência média ≈ conexões ÷ vazão (lei de Little). As duas medidas andam juntas, e isso está declarado como ameaça de construção.
 - **Por que a média e a mediana são tão diferentes?** A cauda longa: 19 outliers pela regra de Tukey, e sete com D < −500 ms.
 - **Por que não excluíram os outliers?** O protocolo não previa a exclusão, e o Wilcoxon, por usar postos, já é pouco sensível a eles.
+- **Todos os objetos estavam no cache?** A especificação não exige 100% de acerto, e a base não mede a taxa de acerto. Mas são só 10.000 objetos, o cache pode ser preenchido no setup e há aquecimento antes da medição, então na prática quase todas as leituras devem acertar o cache. Isso também mostra uma diferença em relação à ficha: lá a taxa de acerto era a moderadora; aqui ela fica fixa perto de 100%.
+- **Os dois testes rodaram com a mesma carga?** Sim. O código do TFB (`query.sh`) roda os dois com o mesmo número de conexões no wrk (o máximo dos níveis da rodada, 512 no Round 23).
 - **O que mudou em relação à ficha?** A regra R4 proíbe coleta própria, então a base passou a ser pública, o estudo virou observacional e a moderadora mudou de Zipf para N. Tudo isso está registrado no protocolo.
 
 ## Checklist antes de entregar
