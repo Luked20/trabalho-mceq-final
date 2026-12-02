@@ -13,35 +13,35 @@ Baseado no roteiro sugerido (Seção 7) e nos critérios de avaliação do víde
 | Honestidade sobre limitações | 20% | Bloco 4 inteiro para as ameaças, com o efeito do lote em destaque |
 | Participação e organização | 20% | Os dois falam, cada um se apresenta ao entrar; nomes na capa |
 
-**Formato:** 11 slides, com a câmera de quem fala no canto. Os nomes estão na capa e cada um se apresenta ao começar a falar ("Eu sou o Lucas…", "Eu sou o Arthur…"), o que basta para a "parte identificada". As falas abaixo são as mesmas das notas do orador nos slides. Ritmo de ~140 palavras por minuto (~8:30 de fala).
+**Formato:** 11 slides, com a câmera de quem fala no canto. Os nomes estão na capa e cada um se apresenta ao começar a falar ("Eu sou o Arthur…", "Eu sou o Lucas…"), o que basta para a "parte identificada". As falas abaixo são as mesmas das notas do orador nos slides. Ritmo de ~140 palavras por minuto (~8:30 de fala).
 
 ## Visão geral
 
 | # | Bloco | Quem | Tempo | Slides |
 |---|---|---|---|---|
-| 1 | Problema e pergunta | Lucas | 0:00–1:10 | 1–2 |
-| 2 | Base e método | Lucas | 1:10–2:50 | 3–4 |
-| 3 | Resultado principal | Arthur | 2:50–5:20 | 5–8 |
-| 4 | Ameaças à validade + análise exploratória | Arthur | 5:20–8:10 | 9–10 |
-| 5 | Conclusão | Lucas | 8:10–9:00 | 11 |
+| 1 | Problema e pergunta | Arthur | 0:00–1:10 | 1–2 |
+| 2 | Base e método | Arthur | 1:10–2:50 | 3–4 |
+| 3 | Resultado principal | Lucas | 2:50–5:20 | 5–8 |
+| 4 | Ameaças à validade + análise exploratória | Lucas | 5:20–8:10 | 9–10 |
+| 5 | Conclusão | Arthur | 8:10–9:00 | 11 |
 | – | Folga | – | 9:00–10:00 | – |
 
-Divisão de fala: Lucas ~3:20, Arthur ~5:20. Se quiserem equilibrar, o Lucas pode apresentar o slide 10 (categorias) antes da conclusão.
+Divisão de fala: Arthur ~3:20, Lucas ~5:20. Se quiserem equilibrar, o Arthur pode apresentar o slide 10 (categorias) antes da conclusão.
 
 ---
 
-## Bloco 1 – Problema e pergunta · Lucas · 0:00–1:10
+## Bloco 1 – Problema e pergunta · Arthur · 0:00–1:10
 
 **Slide 1 (capa):** logo da PUC-Campinas, título, subtítulo, os dois nomes, "MCEQ 12576 · Projeto Final · 2026".
 **Slide 2:** a pergunta no formato GQM e as hipóteses:
 - D = latência_cache − latência_sem_cache (por framework)
 - H0: µ_D = 0 · H1 (unilateral): µ_D < 0
 
-> "Oi, eu sou o Lucas, e com o Arthur a gente investigou uma recomendação que todo desenvolvedor já ouviu: 'coloca um cache que a API fica mais rápida'. O problema é que essa recomendação se apoia mais em relato do que em medição padronizada. Então a nossa pergunta foi: em frameworks web que leem dados de um banco, usar cache em memória está *associado* a menor latência média por requisição, comparado a consultar o banco direto?
+> "Oi, eu sou o Arthur, e com o Lucas a gente investigou uma recomendação que todo desenvolvedor já ouviu: 'coloca um cache que a API fica mais rápida'. O problema é que essa recomendação se apoia mais em relato do que em medição padronizada. Então a nossa pergunta foi: em frameworks web que leem dados de um banco, usar cache em memória está *associado* a menor latência média por requisição, comparado a consultar o banco direto?
 >
 > Para cada framework calculamos D, a latência com cache menos a latência sem cache. A hipótese nula diz que a média de D é zero. A alternativa diz que ela é menor que zero, ou seja, que com cache é mais rápido. O teste é unilateral porque ler da memória é ordens de grandeza mais rápido que ir ao banco pela rede, então só faz sentido teórico esperar redução."
 
-## Bloco 2 – Base e método · Lucas · 1:10–2:50
+## Bloco 2 – Base e método · Arthur · 1:10–2:50
 
 **Slide 3 – A base:** seis cartões: proveniência (execução de 30/01/2025, Citrine, commit `523534bb61`) · medição (wrk, 15 s, após aquecimento) · licença BSD 3-cláusulas e acesso em 15/11/2026 · teste sem cache · teste com cache · estudo **observacional**.
 
@@ -58,9 +58,9 @@ Divisão de fala: Lucas ~3:20, Arthur ~5:20. Se quiserem equilibrar, o Lucas pod
 >
 > *(slide 4)* O desenho é pareado: cada framework é comparado com ele mesmo, então linguagem e maturidade do framework pesam pouco. Dos 121 frameworks com os dois testes, excluímos 10 por regras definidas antes da análise, 8 com erros de execução e 2 sem latência, e ficamos com 111 pares.
 >
-> O teste também foi definido antes, no protocolo: se as diferenças fossem normais, usaríamos o t pareado; se não fossem, o Wilcoxon de postos sinalizados. Com α de 5%, tamanho de efeito e intervalo de confiança por bootstrap." → passar a palavra para o Arthur.
+> O teste também foi definido antes, no protocolo: se as diferenças fossem normais, usaríamos o t pareado; se não fossem, o Wilcoxon de postos sinalizados. Com α de 5%, tamanho de efeito e intervalo de confiança por bootstrap." → passar a palavra para o Lucas.
 
-## Bloco 3 – Resultado principal · Arthur · 2:50–5:20
+## Bloco 3 – Resultado principal · Lucas · 2:50–5:20
 
 **Slide 5 – Figura 1(a):** histograma de D (escala symlog) com mediana, média e IC 95% · ao lado, a decisão (Shapiro-Wilk → Wilcoxon, W = 674, p = 4 × 10⁻¹³) e como ler o eixo.
 
@@ -75,7 +75,7 @@ Rodapé: Wilcoxon p = 4 × 10⁻¹³ · t pareado p = 4,9 × 10⁻⁴, d_z = −
 
 **Slide 8 – hipótese secundária:** barras da mediana de D por N: −0,8 ms (N = 1) → −6,5 ms (N = 10) → −11,2 ms (N = 20); Friedman p = 6 × 10⁻²⁹; aviso "ver ameaça 1".
 
-> *(slide 5)* "Eu sou o Arthur e vou mostrar o que a gente encontrou. Primeiro, o teste de Shapiro-Wilk rejeitou a normalidade de D com folga, então, pela regra do protocolo, quem decide é o Wilcoxon. Ele rejeitou H0, com p da ordem de 10 elevado a menos 13. Mas o p-valor só diz que existe diferença. O que importa é o tamanho. Neste gráfico, cada barra conta frameworks. O eixo é em escala log simétrica porque D vai de menos mil a mais duzentos milissegundos." *(apontar mediana, média e faixa do IC)*
+> *(slide 5)* "Eu sou o Lucas e vou mostrar o que a gente encontrou. Primeiro, o teste de Shapiro-Wilk rejeitou a normalidade de D com folga, então, pela regra do protocolo, quem decide é o Wilcoxon. Ele rejeitou H0, com p da ordem de 10 elevado a menos 13. Mas o p-valor só diz que existe diferença. O que importa é o tamanho. Neste gráfico, cada barra conta frameworks. O eixo é em escala log simétrica porque D vai de menos mil a mais duzentos milissegundos." *(apontar mediana, média e faixa do IC)*
 >
 > *(slide 6)* "Aqui estão os mesmos 111 frameworks, cada ponto é um. A caixa mostra o miolo da distribuição, centrado perto de menos 11 milissegundos. Os círculos laranja são os 19 outliers pela regra de Tukey, fora das cercas de −62,7 e 25,9 ms. A maioria está à esquerda, em frameworks onde o cache tirou muito tempo. São eles que puxam a média para longe da mediana, e é por isso que, no próximo slide, a gente usa a mediana para o caso típico."
 >
@@ -83,7 +83,7 @@ Rodapé: Wilcoxon p = 4 × 10⁻¹³ · t pareado p = 4,9 × 10⁻⁴, d_z = −
 >
 > *(slide 8)* "Como hipótese secundária, a diferença cresce com o número de objetos por requisição: de quase zero com 1 objeto para 11 ms com 20. Já adianto que esse resultado tem uma pegadinha, que vou explicar agora nas ameaças."
 
-## Bloco 4 – Ameaças à validade e análise exploratória · Arthur · 5:20–8:10
+## Bloco 4 – Ameaças à validade e análise exploratória · Lucas · 5:20–8:10
 
 **Slide 9 – ameaças:** três cartões, com o que cada uma impede de concluir:
 1. Efeito do lote (interna): não separa cache de busca em lote, principalmente no resultado sobre N
@@ -102,9 +102,9 @@ Rodapé: Wilcoxon p = 4 × 10⁻¹³ · t pareado p = 4,9 × 10⁻⁴, d_z = −
 >
 > Um ponto menor: variantes do mesmo framework, como as quatro do officefloor, não são independentes, o que pode deixar os p-valores otimistas."
 >
-> *(slide 10)* "Antes de fechar, uma análise exploratória, fora do protocolo. Comparamos D, com N igual a 20, entre as três categorias do benchmark: microframeworks, fullstack e plataformas. O Kruskal-Wallis indicou diferença entre elas, com p perto de 0,001. No post hoc com correção de Holm, os microframeworks diferiram dos outros dois, mas fullstack e plataforma não diferiram entre si. Nos micro, a mediana de D foi de quase 16 milissegundos a menos, e 96% deles ficaram mais rápidos com cache. Uma explicação possível, que não testamos, é que os microframeworks já eram mais lentos sem cache, quase 19 ms contra 10,6 nas plataformas, e por isso tinham mais margem para ganhar. Como essa comparação não é pareada, ela também pode refletir linguagem e servidor web. Então isso gera uma hipótese, não confirma." → passar a palavra para o Lucas.
+> *(slide 10)* "Antes de fechar, uma análise exploratória, fora do protocolo. Comparamos D, com N igual a 20, entre as três categorias do benchmark: microframeworks, fullstack e plataformas. O Kruskal-Wallis indicou diferença entre elas, com p perto de 0,001. No post hoc com correção de Holm, os microframeworks diferiram dos outros dois, mas fullstack e plataforma não diferiram entre si. Nos micro, a mediana de D foi de quase 16 milissegundos a menos, e 96% deles ficaram mais rápidos com cache. Uma explicação possível, que não testamos, é que os microframeworks já eram mais lentos sem cache, quase 19 ms contra 10,6 nas plataformas, e por isso tinham mais margem para ganhar. Como essa comparação não é pareada, ela também pode refletir linguagem e servidor web. Então isso gera uma hipótese, não confirma." → passar a palavra para o Arthur.
 
-## Bloco 5 – Conclusão · Lucas · 8:10–9:00
+## Bloco 5 – Conclusão · Arthur · 8:10–9:00
 
 **Slide 11:** a resposta em uma frase · 2 próximos passos.
 
